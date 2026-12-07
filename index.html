@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A"><title>Vizhi – Farm Early Warning</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/favicon.svg"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0B1F3A;--card:#12305a;--g:#22C55E;--a:#F59E0B;--b:#38BDF8;--t:#eef4ff;--m:#a9bedc}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#050d1f;color:var(--t);padding-bottom:84px}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(rgba(5,13,31,.45),rgba(5,13,31,.82)),url(assets/bg.jpg) center/cover no-repeat}
+body::after{display:none}
+@keyframes tw{from{opacity:.45}to{opacity:.9}}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;position:sticky;top:0;background:#08162bd9;backdrop-filter:blur(10px);z-index:1000;font-weight:800;font-size:20px;border-bottom:1px solid #ffffff14}
+header img{width:32px}header .sp{flex:1}
+.pill{background:#ffffff12;color:var(--t);border:1px solid #ffffff22;border-radius:18px;padding:6px 14px;cursor:pointer;font-size:14px}
+#menuBtn{font-size:20px;padding:4px 12px}
+#off{display:none;background:var(--a);color:#222;text-align:center;font-size:13px;padding:4px}
+main{padding:0 16px;max-width:960px;margin:auto}.tab{display:none}.tab.on{display:block}
+.card{background:rgba(18,48,90,.62);backdrop-filter:blur(8px);border:1px solid #ffffff14;border-radius:18px;padding:16px;margin-bottom:14px}
+.btn{background:linear-gradient(135deg,#22C55E,#16a34a);color:#04230f;border:0;padding:11px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px;margin:4px 6px 4px 0;text-decoration:none;display:inline-block;box-shadow:0 4px 14px #22c55e33}
+.btn.alt{background:#ffffff10;color:var(--t);border:1px solid #ffffff2a;box-shadow:none}.btn.red{background:#EF4444;color:#fff;box-shadow:none}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:26px 20px;margin-top:14px;background:linear-gradient(135deg,#12407fcc,#0e2b52cc)}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,42px);line-height:1.1}.hero h1 span{color:var(--g)}.hero p{color:var(--m);margin:0 0 12px;max-width:520px}
+.orbit{width:130px;height:130px;position:relative;flex:none;margin:auto}.orbit img{position:absolute;inset:30px;width:70px}
+.orbit .ring{position:absolute;inset:0;border:2px dashed #f59e0b88;border-radius:50%;animation:spin 9s linear infinite}.orbit .ring::after{content:'🛰️';position:absolute;top:-12px;left:50%;margin-left:-12px;font-size:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chips span{background:#ffffff14;border-radius:14px;padding:4px 12px;font-size:13px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat div{text-align:center;border-radius:16px;padding:12px 4px;background:#ffffff0d;border:1px solid #ffffff14}.stat b{font-size:30px;display:block}.stat small{font-size:12px;color:var(--m)}
+h2{margin:26px 0 10px;font-size:22px}h2 small{display:block;font-size:13px;font-weight:400;color:var(--m)}
+#map{height:min(60vh,460px);border-radius:18px;margin-bottom:10px;border:1px solid #ffffff22}
+.bar{height:10px;border-radius:6px;background:#0a1830;overflow:hidden}.bar i{display:block;height:100%}.rain{display:flex;gap:4px;align-items:flex-end;height:56px}.rain b{flex:1;background:var(--b);border-radius:3px 3px 0 0;min-height:2px}
+.tag{display:inline-block;padding:2px 12px;border-radius:12px;font-weight:700;color:#06220f}.msg{background:#0a1830;border-left:4px solid var(--a);padding:12px;border-radius:8px;margin:10px 0}small,.m{color:var(--m)}h3{margin:8px 0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.step{position:relative;text-align:center}.step .n{width:42px;height:42px;border-radius:50%;background:var(--g);color:#04230f;font-weight:800;display:grid;place-items:center;margin:0 auto 6px;font-size:18px}.step .ic{font-size:26px}.step b{display:block;margin:4px 0}.step p{margin:0;font-size:13px;color:var(--m)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.acts button,.acts a{background:#ffffff10;border:1px solid #ffffff22;color:var(--t);border-radius:16px;padding:16px 8px;font-size:14px;cursor:pointer;text-align:center;text-decoration:none;display:block}.acts span{display:block;font-size:28px}
+.crops{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.crops .card{margin:0}.crops p{margin:0;font-size:13px;color:var(--m)}
+details{background:#ffffff0d;border:1px solid #ffffff14;border-radius:14px;padding:12px 14px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}details p{color:var(--m);margin:8px 0 0}
+footer{text-align:center;color:var(--m);font-size:13px;padding:24px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#08162bee;backdrop-filter:blur(10px);border-top:1px solid #ffffff1a;padding-bottom:env(safe-area-inset-bottom);z-index:1000}
+nav button{flex:1;background:none;border:0;color:var(--m);padding:10px 4px;font-size:13px;cursor:pointer}nav button.on{color:var(--g);font-weight:700}nav span{display:block;font-size:22px}
+#ov{position:fixed;inset:0;background:#0008;z-index:1500;display:none}#ov.open{display:block}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:270px;background:#08162bf5;z-index:1600;transform:translateX(-105%);transition:.25s;padding:18px;border-right:1px solid #ffffff1a;overflow:auto}#drawer.open{transform:none}
+#drawer h4{margin:0 0 14px;display:flex;align-items:center;gap:8px}#drawer h4 img{width:30px}#drawer button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--t);padding:12px 8px;font-size:16px;border-radius:10px;cursor:pointer}#drawer button:hover{background:#ffffff12}#drawer hr{border:0;border-top:1px solid #ffffff1a;margin:8px 0}
+@media print{header,nav,#drawer,.acts,.hero{display:none}body{background:#fff;color:#000}.card{background:#fff;color:#000}}
+#splash{position:fixed;inset:0;z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(rgba(5,13,31,.7),rgba(11,31,58,.92)),url(assets/bg.jpg) center/cover;transition:opacity .6s,visibility .6s;text-align:center;padding:20px}#splash.hide{opacity:0;visibility:hidden}
+#splash img{width:100px;animation:pls 1.4s ease-in-out infinite}@keyframes pls{50%{transform:scale(1.12)}}#splash h1{margin:0;font-size:40px;letter-spacing:2px}#splash p{margin:0;color:var(--m)}
+.sb{width:230px;height:8px;border-radius:6px;background:#ffffff22;overflow:hidden}#sbar{height:100%;width:0;background:linear-gradient(90deg,#22C55E,#38BDF8);transition:width .3s}
+</style></head><body>
+<div id="splash"><img src="assets/logo.svg" alt=""><h1>Vizhi</h1><p>Space sees it first. Farmers know it first.</p><div class="sb"><div id="sbar"></div></div><p id="stxt" style="font-size:14px">Connecting to satellites…</p><p style="font-size:12px">🎵 Tap anywhere for music</p></div>
+<script>(()=>{const bar=document.getElementById('sbar'),txt=document.getElementById('stxt'),sp=document.getElementById('splash'),M=['Connecting to satellites…','Loading district data…','Preparing your farm view…','Ready!'];let p=0,t0=Date.now(),fin=false;
+const iv=setInterval(()=>{p=Math.min(p+Math.random()*9+3,92);bar.style.width=p+'%';txt.textContent=M[Math.min(2,Math.floor(p/32))]},180);
+const done=()=>{if(fin)return;fin=true;clearInterval(iv);bar.style.width='100%';txt.textContent=M[3];setTimeout(()=>sp.classList.add('hide'),450)};
+addEventListener('load',()=>setTimeout(done,Math.max(0,2400-(Date.now()-t0))));setTimeout(done,6000)})();</script>
+<header><button class="pill" id="menuBtn" aria-label="Menu">☰</button><img src="assets/logo.svg" alt="">Vizhi<span class="sp"></span><button class="pill" id="mus" aria-label="Music">🔊</button><button class="pill" id="inst" hidden>⬇ Install</button><button class="pill" id="lang">தமிழ்</button></header>
+<div id="ov"></div>
+<aside id="drawer"><h4><img src="assets/logo.svg" alt="">Vizhi</h4>
+<button data-go="check">🛰️ Check a farm</button><button data-go="farms">🌾 My farms</button><button data-go="alerts">🔔 Alerts</button><hr>
+<button data-go="flow">🔄 How it works</button><button data-go="advisory">🌱 Crop advisory</button><button data-go="faq">❓ FAQ</button><button data-go="about">ℹ️ About</button><hr>
+<button id="dLang">🌐 Switch language</button><button id="dShare">📤 Share app</button><a href="tel:18001801551" style="color:var(--t);text-decoration:none;display:block;padding:12px 8px;font-size:16px">📞 Kisan helpline</a><a href="tel:112" style="color:#fca5a5;text-decoration:none;display:block;padding:12px 8px;font-size:16px">🚨 Emergency 112</a></aside>
+<div id="off" data-i="offline">Offline – showing saved data</div>
+<main>
+<section class="tab on" id="check">
+<div class="card hero"><div class="orbit"><div class="ring"></div><img src="assets/logo.svg" alt=""></div><div style="flex:1;min-width:230px"><h1>Space sees it first.<br><span>Farmers know it first.</span></h1><p>Satellite and weather data turned into simple flood and drought alerts for your farm, in Tamil.</p>
+<button class="btn" data-go="mapbox">Check my farm</button><button class="btn alt" data-go="flow">How it works</button>
+<div class="chips"><span>🛰️ 38 districts</span><span>🌦️ 7-day outlook</span><span>🗣️ Tamil alerts</span><span>📴 Works offline</span></div></div></div>
+<div class="stat"><div><b style="color:#22C55E" id="cGood">–</b><small>Highly suitable</small></div><div><b style="color:#F59E0B" id="cSlight">–</b><small>Slightly suitable</small></div><div><b style="color:#EF4444" id="cBad">–</b><small>Not suitable</small></div></div>
+<div id="mapbox"><div id="map"></div></div>
+<button class="btn" id="loc" data-i="loc">📍 Use my location</button><small data-i="hint">…or tap your farm on the map</small>
+<div class="card" id="result" style="margin-top:10px"><p class="m" data-i="empty">Pick a location to see crop health, 7-day risk and the alert.</p></div>
+
+<h2 id="flow">How Vizhi works<small>From orbit to your phone in five steps</small></h2>
+<div class="card flow">
+<div class="step"><div class="n">1</div><div class="ic">🛰️</div><b>Satellites watch</b><p>Sentinel-2 and ISRO imagery cover every field.</p></div>
+<div class="step"><div class="n">2</div><div class="ic">⚙️</div><b>Data processed</b><p>Weather and crop signals combined per location.</p></div>
+<div class="step"><div class="n">3</div><div class="ic">🧠</div><b>Risk engine</b><p>7-day flood and drought risk is scored.</p></div>
+<div class="step"><div class="n">4</div><div class="ic">📲</div><b>Alert sent</b><p>Tamil message by app, WhatsApp or voice.</p></div>
+<div class="step"><div class="n">5</div><div class="ic">🌾</div><b>Farmer acts</b><p>Drain, irrigate or harvest early and save the crop.</p></div></div>
+
+<h2>Quick actions</h2>
+<div class="acts"><button id="aLoc"><span>📍</span>My location</button><button id="aShare"><span>📤</span>Share app</button><button id="aPrint"><span>🖨️</span>Save report</button><a href="tel:18001801551"><span>📞</span>Kisan helpline</a><a href="tel:112" style="color:#fca5a5"><span>🚨</span>Emergency 112</a><button id="aFarm" onclick="document.querySelector('nav [data-tab=farms]').click()"><span>🌾</span>My farms</button></div>
+
+<h2 id="advisory">Crop advisory<small>General tips for common Tamil Nadu crops</small></h2>
+<div class="crops">
+<div class="card"><h3>🌾 Paddy</h3><p>Tolerates standing water, but keep bunds strong and drain fields before harvest.</p></div>
+<div class="card"><h3>🎋 Sugarcane</h3><p>Waterlogging slows growth. Clear drains soon after heavy rain.</p></div>
+<div class="card"><h3>🍌 Banana</h3><p>Sensitive to wind and wet roots. Prop plants and keep drainage open.</p></div>
+<div class="card"><h3>🥜 Groundnut</h3><p>Dislikes waterlogging. Harvest mature pods before forecast heavy rain.</p></div>
+<div class="card"><h3>🌽 Millets</h3><p>Drought-hardy, a good pick for zones that show low-rain risk.</p></div></div>
+
+<h2 id="faq">Questions<small>What judges and farmers ask</small></h2>
+<details><summary>Where does the data come from?</summary><p>Live rain and temperature come from the Open-Meteo weather service. The crop-health score is an estimate in this demo. The full product uses Sentinel-2 satellite imagery.</p></details>
+<details><summary>How is this different from Uzhavan?</summary><p>Uzhavan is a government information and services app. Vizhi gives plot-level warnings and can work alongside it as a data layer.</p></details>
+<details><summary>Does it work without internet?</summary><p>The app opens offline and shows your last saved results. New checks need a connection.</p></details>
+<details><summary>What do the map colors mean?</summary><p>Green is highly suitable, amber is slightly suitable, and red is not suitable because of flood or drought risk or low crop health.</p></details>
+
+<h2 id="about">About<small>Built for the Space Tech Hackathon</small></h2>
+<div class="card"><b>Vizhi (விழி) means “eye”.</b><p class="m">Our goal is simple: a free early warning, in the farmer’s own language, before the damage is done.</p></div>
+</section>
+<section class="tab" id="farms"><button class="btn alt" id="refresh" data-i="refresh">🔄 Refresh all</button><div id="farmList"></div></section>
+<section class="tab" id="alerts"><div id="alertList"></div><button class="btn alt" id="clr" data-i="clear">Clear</button></section>
+<footer>Vizhi · Space sees it first. Farmers know it first.</footer>
+</main>
+<nav><button class="on" data-tab="check"><span>🛰️</span><i data-i="tCheck">Check</i></button><button data-tab="farms"><span>🌾</span><i data-i="tFarms">My Farms</i></button><button data-tab="alerts"><span>🔔</span><i data-i="tAlerts">Alerts</i></button></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="zones.js"></script><script src="app.js"></script>
+<script>
+const $$=id=>document.getElementById(id),dr=$$('drawer'),ov=$$('ov'),tog=o=>{dr.classList.toggle('open',o);ov.classList.toggle('open',o)};
+$$('menuBtn').onclick=()=>tog(true);ov.onclick=()=>tog(false);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tog(false);const t=b.dataset.go;
+ if(['check','farms','alerts'].includes(t)){document.querySelector(`nav [data-tab=${t}]`).click();scrollTo(0,0)}
+ else{document.querySelector('nav [data-tab=check]').click();setTimeout(()=>$$(t).scrollIntoView({behavior:'smooth'}),80)}});
+const share=()=>{const d={title:'Vizhi',text:'Vizhi – satellite flood & drought alerts for farmers',url:location.href};navigator.share?navigator.share(d):open('https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url))};
+$$('dShare').onclick=$$('aShare').onclick=share;$$('dLang').onclick=()=>{tog(false);$$('lang').click()};
+$$('aLoc').onclick=()=>{$$('mapbox').scrollIntoView({behavior:'smooth'});$$('loc').click()};$$('aPrint').onclick=()=>print();
+</script><script src="sfx.js"></script>
+<script>
+const mb=document.getElementById('mus');mb.textContent=sfx.isOn()?'🔊':'🔇';mb.onclick=()=>{mb.textContent=sfx.toggle()?'🔊':'🔇'};
+const _dr=window.drawResult;window.drawResult=function(){_dr();try{(cur.key=='high'||cur.key=='dry')?sfx.warn():sfx.done()}catch(e){}};
+</script></body></html>
